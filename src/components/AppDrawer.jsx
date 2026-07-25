@@ -20,9 +20,11 @@ import {
 import { deepPurple } from "@mui/material/colors";
 
   import { useApp } from "../ThemeApp";
+import { useNavigate } from "react-router-dom";
 
   export default function AppDrawer(){
     const { showDrawer, setShowDrawer, auth, setAuth } = useApp();
+    const navigate = useNavigate();
 
     return (
         <div> 
@@ -60,7 +62,7 @@ import { deepPurple } from "@mui/material/colors";
                     </Box>
                     <List>
                         <ListItem>
-                            <ListItemButton>
+                            <ListItemButton onClick={() => navigate("/")}>
                             <ListItemIcon>
                                 <HomeIcon/>
                             </ListItemIcon>
@@ -71,7 +73,7 @@ import { deepPurple } from "@mui/material/colors";
                     {auth &&(
                         <>
                         <ListItem>
-                            <ListItemButton>
+                            <ListItemButton onClick={() => navigate("/profile/1")}>
                             <ListItemIcon>
                                 <ProfileIcon/>
                             </ListItemIcon>
@@ -93,7 +95,7 @@ import { deepPurple } from "@mui/material/colors";
                     { !auth &&(
                         <>
                         <ListItem>
-                            <ListItemButton>
+                            <ListItemButton onClick={() => navigate("/register")}>
                             <ListItemIcon>
                                 <RegisterIcon/>
                             </ListItemIcon>
@@ -102,7 +104,7 @@ import { deepPurple } from "@mui/material/colors";
                         </ListItem>
 
                         <ListItem>
-                            <ListItemButton onClick={() => setAuth(true)}>
+                            <ListItemButton onClick={() => navigate("/login")}>
                             <ListItemIcon>
                                 <LoginIcon />
                             </ListItemIcon>

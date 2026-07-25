@@ -1,0 +1,62 @@
+import { useApp } from "../ThemeApp.jsx";
+
+import {
+    Box,
+    AppBar,
+    Toolbar,
+    Typography,
+    IconButton,
+} from "@mui/material";
+
+
+import {
+    Add as AddIcon,
+    Menu as MenuIcon,
+    LightMode as LightModeIcon,
+    DarkMode as DarkModeIcon,
+} from "@mui/icons-material";
+
+
+export default function Header() {
+    const { showForm, setShowForm, mode, setMode, setShowDrawer } = useApp();
+
+    return(
+        <AppBar position="static">
+         <Toolbar>
+            <IconButton
+            color="inherit"
+            edge="start"
+            onClick={() => setShowDrawer(true)}>
+                <MenuIcon />
+            </IconButton>
+
+            <Typography sx={{ flexGrow: 1, ml: 2 , }}> Yaycha: React 2</Typography>
+            <Box>
+                <IconButton color="inherit"
+                onClick={() => setShowForm(!showForm)}>
+                    <AddIcon />
+                </IconButton>
+                { mode === "dark" ? (
+                   <IconButton color="inherit"
+                   edge="end"
+                   onClick={() => setMode("light")}
+                   >
+                       <LightModeIcon />
+                   </IconButton>
+                ) : (
+                    <IconButton color="inherit"
+                    edge="end"
+                    onClick={() => setMode("dark")}
+                >
+                    <DarkModeIcon />
+                </IconButton>
+                )
+            }
+                
+                
+            </Box>
+            
+         </Toolbar>
+        </AppBar>
+    )
+}

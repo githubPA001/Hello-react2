@@ -29,3 +29,10 @@ function tst() {
 }
 
 export default tst;
+
+//npm i prisma
+//npx prisma init --datasource-provider sqlite
+
+//npx prisma migrate dev --name=init
+
+// npx prisma studio

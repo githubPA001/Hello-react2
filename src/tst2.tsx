@@ -11,3 +11,20 @@ const tst2 = () => {
 };
 
 export default tst2;
+
+/*
+
+app.get("/users/:id", (req,res) => {
+   const { id } = req.params;
+
+   res.json({ user : `User ${id}`});
+});
+
+*/
+//  /profile/:id
+
+import { useParams } from "react-router-dom";
+
+const { id } = useParams();
+
+<h1> Profile {id}</h1>

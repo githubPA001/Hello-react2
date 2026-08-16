@@ -36,9 +36,11 @@ export default function Item({ item, remove, primary }) {
         </Box>
         <IconButton 
         size="small"
-        onClick={e => {
+        onClick={e => 
+        {
           e.stopPropagation();
-        remove(item.id)}} >
+          remove(item.id)
+        }} >
           <DeleteIcon fontSize="inherit" />
        </IconButton>
        </Box>

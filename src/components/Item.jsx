@@ -55,7 +55,7 @@ export default function Item({ item, remove, primary }) {
         <UserIcon 
         fontSize="12"
         color="info" />
-        <Typography variant="caption"> {item.name} </Typography>
+        <Typography variant="caption"> {item.user.name} </Typography>
        </Box>
       </CardContent>
     </Card>

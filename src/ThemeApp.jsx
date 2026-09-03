@@ -20,6 +20,8 @@ import Profile from "./pages/Profile";
 import Comments from "./pages/Comments";
 import Likes from "./pages/Likes";
 
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+
  const AppContext = createContext();
 
  export function useApp() {
@@ -58,6 +60,8 @@ const router = createBrowserRouter([
     ]
   }
 ]);
+
+  export const queryClient = new QueryClient();
 
  export default function ThemeApp() {
 
@@ -101,7 +105,9 @@ const router = createBrowserRouter([
         autoHideDuration={3000}
         onClose={() => setGlobalMsg(null)}
         message={globalMsg} /> */}
+        <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
+      </QueryClientProvider>
         <CssBaseline />
         </AppContext.Provider>
     </ThemeProvider>

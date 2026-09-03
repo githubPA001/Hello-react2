@@ -8,13 +8,16 @@ import {
 } from "@mui/icons-material";
 import { green, teal } from "@mui/material/colors";
 import { useNavigate } from "react-router-dom";
+import { formatRelative } from "date-fns";
 
-export default function Item({ item, remove, primary }) {
+export default function Item({ item, remove, primary,comment }) {
   const navigate = useNavigate();
   return(
     <Card sx={{ mb: 2 }}>
       {primary && <Box sx={{ backgroundColor: teal[500], p: 2 }} />}
-      <CardContent onClick={() => navigate("/comments/1")}>
+      <CardContent onClick={() => {
+        if(comment) return false;
+        navigate(`/comments/${item.id}`)}}>
         <Box sx={{ 
           display: "flex",
           flexDirection: "row",
@@ -31,7 +34,7 @@ export default function Item({ item, remove, primary }) {
       <Typography 
       variant="caption"
       sx={{ color: green[500] }}>
-        A few second ago
+        {formatRelative(item.created, new Date())}
       </Typography>
         </Box>
         <IconButton 

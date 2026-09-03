@@ -1,88 +1,91 @@
-import { Box } from "@mui/material";
-
-import { useState, useEffect } from "react";
+import { Box, Alert } from "@mui/material";
+import { useQuery, useQueryClient, useMutation } from "@tanstack/react-query";
 
 import Form from "../components/Form";
 import Item from "../components/Item";
+import { useApp } from "../ThemeApp";
 
-import { useApp } from "../ThemeApp"
+const api = import.meta.env.VITE_API;
 
-export default function Home(){
-    
-    const { showForm, setGlobalMsg } = useApp();
+export default function Home() {
+  const { showForm, setGlobalMsg } = useApp();
+  const queryClient = useQueryClient();
 
-    // const [ data, setData ] = useState(
-    //     [
-    //         { id: 3, content: "Interesting", name: "Chris" },
-    //         { id: 2, content: "React is fun:", name: "Bob" },
-    //         { id: 1, content: "Hello.,world:", name: "Alice" },
-    //     ]
-    // );
-    const [ data, setData ] = useState([]);
+  const { data, isLoading, isError, error } = useQuery({
+    queryKey: ["posts"],
+    queryFn: async () => {
+      const res = await fetch(`${api}/content/posts`);
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      return res.json();
+    },
+  });
 
-    useEffect(()=> {
-        const api = import.meta.env.VITE_API;
-        fetch(`${api}/content/posts`).then(async res=> {
-            setData(await res.json());
-        });
-    },[]);
-    
-    // useEffect(() => {
-    //     const api = import.meta.env.VITE_API;
-    //     const url = `${api}/content/posts`;
-    
-    //     console.log("VITE_API:", api);
-    //     console.log("FETCH URL:", url);
-    
-    //     fetch(url)
-    //         .then(async (res) => {
-    //             console.log("STATUS:", res.status);
-    //             console.log("CONTENT TYPE:", res.headers.get("content-type"));
-    
-    //             const text = await res.text();
-    
-    //             console.log("RESPONSE:", text);
-    
-    //             if (!res.ok) {
-    //                 throw new Error(`HTTP ${res.status}`);
-    //             }
-    
-    //             return JSON.parse(text);
-    //         })
-    //         .then((data) => {
-    //             setData(data);
-    //         })
-    //         .catch((error) => {
-    //             console.error("API ERROR:", error);
-    //         });
-    // }, []);
-    
-    const remove = (id) => {
-        setData(data.filter(item => item.id !== id));
-        setGlobalMsg("An item was deleted!!");
-    };
+  const remove = useMutation({
+    mutationFn: async (id) => {
+      const res = await fetch(`${api}/content/posts/${id}`, {
+        method: "DELETE",
+      });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+    },
+    onMutate: async (id) => {
+      await queryClient.cancelQueries({ queryKey: ["posts"] });
+      const previous = queryClient.getQueryData(["posts"]);
+      queryClient.setQueryData(["posts"], (old = []) =>
+        old.filter((item) => item.id !== id)
+      );
+      setGlobalMsg("A post deleted!");
+      return { previous };
+    },
+    onError: (_err, _id, context) => {
+      if (context?.previous) {
+        queryClient.setQueryData(["posts"], context.previous);
+      }
+      setGlobalMsg("Failed to delete post");
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ["posts"] });
+    },
+  });
 
-    // const add = (content, name) => {
-    //     const id = data[0].id + 1;
-    //     setData([{ id, content, name} , ...data]);
-    //     setGlobalMsg("An item is added!");
-    // };
+  const add = (content, name) => {
+    queryClient.setQueryData(["posts"], (posts = []) => {
+      const id = Math.max(...posts.map((item) => item.id), 0) + 1;
+      return [
+        {
+          id,
+          content,
+          name,
+          created: new Date(),
+          user: { name },
+        },
+        ...posts,
+      ];
+    });
+    setGlobalMsg("An item has been added");
+  };
 
-    const add = (content, name) => {
-        const id = Math.max(...data.map((item) => item.id), 0) + 1;
-        setData([{ id, content, name }, ...data]);
-        setGlobalMsg("An item has been added");
-      };
-      
-    return(
-       <Box>
-        { showForm && <Form add={add} />}
-
-        {data.map( item => {
-            return <Item key={item.id} item={item} remove={remove} />
-        }
-            
-        )}
-       </Box>
+  if (isError) {
+    return (
+      <Box>
+        <Alert severity="warning">Cannot fetch data / {error.message}</Alert>
+      </Box>
     );
+  }
+
+  if (isLoading) {
+    return <Box sx={{ textAlign: "center" }}>Loading ..</Box>;
+  }
+
+  return (
+    <Box>
+      {showForm && <Form add={add} />}
+      {data.map((item) => {
+        return <Item key={item.id} item={item} remove={remove.mutate} />;
+      })}
+    </Box>
+  );
 }

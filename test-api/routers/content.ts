@@ -42,15 +42,35 @@ router.get("/posts/:id", async (req, res) => {
 });
 
 router.delete("/posts/:id", async (req, res) => {
-     const { id } = req.params;
-     await prisma.comment.deleteMany({
-      where: { postId: Number(id)},
-     });
+  const postId = Number(req.params.id);
 
-     await prisma.post.delete({
-      where: {id: Number(id)},
-     });
-     res.sendStatus(204);
+  if (Number.isNaN(postId)) {
+    return res.status(400).json({ error: "Invalid post id" });
+  }
+
+  try {
+    const post = await prisma.post.findUnique({
+      where: { id: postId },
+    });
+
+    if (!post) {
+      return res.status(404).json({ error: "Post not found" });
+    }
+
+    await prisma.comment.deleteMany({
+      where: { postId },
+    });
+
+    await prisma.post.delete({
+      where: { id: postId },
+    });
+
+    res.sendStatus(204);
+  } catch (e) {
+    res.status(500).json({
+      error: e instanceof Error ? e.message : String(e),
+    });
+  }
 });
 
 router.delete("/comments/:id", async (req, res)=>{
